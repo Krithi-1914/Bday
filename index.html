@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chloo's Birthday Countdown</title>
+  <style>
+    :root {
+      --black: #0A0A0A;
+      --charcoal: #141414;
+      --red: #EC1C24;
+      --gold: #D4AF37;
+      --soft-gold: #ffe7a0;
+      --white: #fff8ec;
+      --glass: rgba(255, 255, 255, 0.075);
+      --glass-border: rgba(212, 175, 55, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 50% -15%, rgba(236, 28, 36, 0.28), transparent 34rem),
+        radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.16), transparent 25rem),
+        radial-gradient(circle at 88% 8%, rgba(236, 28, 36, 0.16), transparent 22rem),
+        linear-gradient(135deg, var(--black), var(--charcoal) 48%, #050505);
+      font-family: "Georgia", "Times New Roman", serif;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      background:
+        linear-gradient(90deg, transparent 0 12%, rgba(212, 175, 55, 0.08) 12.3% 12.8%, transparent 13% 100%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 90px);
+      opacity: 0.45;
+      animation: crowdLights 8s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      background:
+        radial-gradient(circle at 35% 88%, rgba(236, 28, 36, 0.22), transparent 18rem),
+        radial-gradient(circle at 65% 90%, rgba(212, 175, 55, 0.18), transparent 18rem);
+      filter: blur(10px);
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 42px 18px;
+    }
+
+    .stage {
+      width: min(1120px, 100%);
+      text-align: center;
+      position: relative;
+    }
+
+    .rcb-strip {
+      width: min(620px, 78vw);
+      height: 3px;
+      margin: 0 auto 24px;
+      background: linear-gradient(90deg, transparent, var(--red), var(--gold), var(--red), transparent);
+      box-shadow: 0 0 26px rgba(212, 175, 55, 0.7);
+      animation: pulseLine 2.8s ease-in-out infinite;
+    }
+
+    .jersey-glow {
+      position: absolute;
+      top: -48px;
+      right: clamp(6px, 6vw, 90px);
+      font-family: Arial, sans-serif;
+      font-size: clamp(3.8rem, 12vw, 9rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212, 175, 55, 0.2);
+      text-shadow: 0 0 34px rgba(236, 28, 36, 0.28);
+      opacity: 0.28;
+      transform: rotate(-8deg);
+      z-index: -1;
+    }
+
+    .bat {
+      position: absolute;
+      left: clamp(8px, 4vw, 70px);
+      top: 4%;
+      width: 16px;
+      height: 170px;
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.7), rgba(236, 28, 36, 0.28));
+      border-radius: 12px 12px 4px 4px;
+      opacity: 0.24;
+      transform: rotate(34deg);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.34);
+    }
+
+    .bat::after {
+      content: "";
+      position: absolute;
+      left: -10px;
+      bottom: -38px;
+      width: 36px;
+      height: 56px;
+      border-radius: 50% 50% 10px 10px;
+      background: rgba(212, 175, 55, 0.36);
+    }
+
+    .headline {
+      font-size: clamp(2.45rem, 7vw, 6.5rem);
+      line-height: 1.04;
+      letter-spacing: 0;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.18),
+        0 0 28px rgba(236, 28, 36, 0.45),
+        0 0 48px rgba(212, 175, 55, 0.24);
+      animation: royalGlow 3.4s ease-in-out infinite alternate;
+    }
+
+    .intro {
+      max-width: 800px;
+      margin: 24px auto 0;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-size: clamp(1.02rem, 2.1vw, 1.24rem);
+      line-height: 1.8;
+      color: rgba(255, 248, 236, 0.86);
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 22px);
+      margin: 44px auto 34px;
+      max-width: 880px;
+    }
+
+    .time-card {
+      position: relative;
+      min-height: 142px;
+      padding: 22px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 18px 42px rgba(0, 0, 0, 0.34),
+        0 0 28px rgba(212, 175, 55, 0.12);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .time-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(212, 175, 55, 0.16), transparent);
+      transform: translateX(-120%);
+      transition: transform 0.7s ease;
+    }
+
+    .time-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(212, 175, 55, 0.72);
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.42), 0 0 34px rgba(212, 175, 55, 0.25);
+    }
+
+    .time-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    .number {
+      position: relative;
+      display: block;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      font-weight: 900;
+      color: var(--soft-gold);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.5);
+    }
+
+    .label {
+      position: relative;
+      display: block;
+      margin-top: 8px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: rgba(255, 248, 236, 0.72);
+      text-transform: uppercase;
+    }
+
+    .message-card {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid rgba(236, 28, 36, 0.28);
+      border-radius: 8px;
+      background: rgba(10, 10, 10, 0.54);
+      box-shadow: 0 0 34px rgba(236, 28, 36, 0.13);
+      backdrop-filter: blur(14px);
+    }
+
+    .message-card h2 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      color: var(--soft-gold);
+      margin-bottom: 14px;
+      text-shadow: 0 0 16px rgba(212, 175, 55, 0.34);
+    }
+
+    .message-card p {
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-size: clamp(1rem, 2vw, 1.17rem);
+      line-height: 1.7;
+      color: rgba(255, 248, 236, 0.88);
+    }
+
+    .celebration {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(212, 175, 55, 0.34), transparent 24rem),
+        radial-gradient(circle at 20% 72%, rgba(236, 28, 36, 0.3), transparent 22rem),
+        linear-gradient(145deg, #050505, #151515 55%, #080808);
+    }
+
+    .celebration.active {
+      display: flex;
+      animation: revealIn 1.2s ease forwards;
+    }
+
+    .celebration-content {
+      position: relative;
+      z-index: 4;
+      max-width: 920px;
+    }
+
+    .birthday-title {
+      font-size: clamp(2.6rem, 8vw, 7.2rem);
+      line-height: 1.06;
+      font-weight: 900;
+      color: var(--white);
+      text-transform: uppercase;
+      text-shadow:
+        0 0 18px rgba(236, 28, 36, 0.76),
+        0 0 42px rgba(212, 175, 55, 0.56),
+        0 0 80px rgba(255, 255, 255, 0.18);
+      animation: birthdayEntrance 1.4s cubic-bezier(0.2, 0.9, 0.2, 1.12) both 1.2s;
+    }
+
+    .birthday-note {
+      margin: 26px auto 0;
+      max-width: 760px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-size: clamp(1.02rem, 2.3vw, 1.28rem);
+      line-height: 1.8;
+      color: rgba(255, 248, 236, 0.9);
+      animation: fadeLift 1.1s ease both 2s;
+    }
+
+    .cake {
+      width: 150px;
+      height: 130px;
+      margin: 34px auto 0;
+      position: relative;
+      animation: fadeLift 1s ease both 2.5s;
+    }
+
+    .cake-base,
+    .cake-top {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.24);
+    }
+
+    .cake-base {
+      bottom: 0;
+      width: 140px;
+      height: 66px;
+      background: linear-gradient(180deg, var(--red), #8d1015);
+      border: 2px solid rgba(212, 175, 55, 0.7);
+    }
+
+    .cake-top {
+      bottom: 58px;
+      width: 110px;
+      height: 42px;
+      background: linear-gradient(180deg, var(--soft-gold), var(--gold));
+    }
+
+    .candle {
+      position: absolute;
+      bottom: 98px;
+      width: 8px;
+      height: 30px;
+      background: #fff8ec;
+      border-radius: 3px;
+    }
+
+    .candle:nth-child(3) { left: 51px; }
+    .candle:nth-child(4) { left: 71px; }
+    .candle:nth-child(5) { left: 91px; }
+
+    .candle::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -15px;
+      width: 13px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(circle, #fff8b8 12%, #ff9d00 55%, #ec1c24 100%);
+      transform: translateX(-50%);
+      animation: flame 0.5s ease-in-out infinite alternate;
+      box-shadow: 0 0 18px #ffb300;
+    }
+
+    .particle,
+    .heart,
+    .sparkle,
+    .confetti,
+    .balloon,
+    .firework {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.75);
+      animation: floatParticle linear infinite;
+    }
+
+    .heart {
+      color: rgba(236, 28, 36, 0.72);
+      font-size: 18px;
+      animation: floatHeart linear infinite;
+      text-shadow: 0 0 14px rgba(236, 28, 36, 0.5);
+    }
+
+    .sparkle {
+      width: 5px;
+      height: 5px;
+      background: var(--soft-gold);
+      border-radius: 50%;
+      box-shadow: 0 0 15px var(--gold);
+      animation: sparkleDrift linear infinite;
+    }
+
+    .spotlight {
+      position: fixed;
+      top: -20vh;
+      width: 26vw;
+      height: 130vh;
+      background: linear-gradient(180deg, rgba(255, 231, 160, 0.18), transparent 65%);
+      filter: blur(10px);
+      opacity: 0.35;
+      pointer-events: none;
+      transform-origin: top;
+      z-index: 0;
+      animation: sweep 7s ease-in-out infinite alternate;
+    }
+
+    .spotlight.left {
+      left: 8vw;
+      transform: rotate(22deg);
+    }
+
+    .spotlight.right {
+      right: 8vw;
+      transform: rotate(-22deg);
+      animation-delay: -2.5s;
+    }
+
+    .confetti {
+      top: -20px;
+      width: 9px;
+      height: 16px;
+      background: var(--gold);
+      animation: confettiFall linear infinite;
+      z-index: 12;
+    }
+
+    .balloon {
+      bottom: -90px;
+      width: 42px;
+      height: 56px;
+      border-radius: 50% 50% 45% 45%;
+      background: var(--red);
+      animation: balloonRise linear infinite;
+      z-index: 12;
+      box-shadow: inset -8px -10px 18px rgba(0, 0, 0, 0.22), 0 0 18px rgba(236, 28, 36, 0.35);
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 55px;
+      width: 1px;
+      height: 54px;
+      background: rgba(255, 248, 236, 0.42);
+    }
+
+    .firework {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--soft-gold);
+      box-shadow:
+        0 -34px 0 var(--gold),
+        24px -24px 0 #fff1b8,
+        34px 0 0 var(--red),
+        24px 24px 0 var(--gold),
+        0 34px 0 #fff1b8,
+        -24px 24px 0 var(--red),
+        -34px 0 0 var(--gold),
+        -24px -24px 0 #fff1b8;
+      animation: fireworkPop 1.4s ease-out infinite;
+      z-index: 11;
+    }
+
+    .hidden {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    @keyframes royalGlow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.22); text-shadow: 0 0 18px rgba(255, 255, 255, 0.2), 0 0 38px rgba(236, 28, 36, 0.68), 0 0 70px rgba(212, 175, 55, 0.38); }
+    }
+
+    @keyframes pulseLine {
+      50% { opacity: 0.58; transform: scaleX(0.84); }
+    }
+
+    @keyframes crowdLights {
+      50% { opacity: 0.72; }
+    }
+
+    @keyframes floatParticle {
+      from { transform: translateY(110vh) scale(0.5); opacity: 0; }
+      12%, 78% { opacity: 1; }
+      to { transform: translateY(-10vh) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes floatHeart {
+      from { transform: translateY(108vh) rotate(0deg); opacity: 0; }
+      15%, 80% { opacity: 0.72; }
+      to { transform: translateY(-12vh) rotate(26deg); opacity: 0; }
+    }
+
+    @keyframes sparkleDrift {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      20%, 70% { opacity: 1; }
+      100% { transform: translateY(-12vh) translateX(38px); opacity: 0; }
+    }
+
+    @keyframes sweep {
+      from { opacity: 0.2; }
+      to { opacity: 0.5; }
+    }
+
+    @keyframes revealIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes birthdayEntrance {
+      from { opacity: 0; transform: translateY(32px) scale(0.92); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes flame {
+      from { transform: translateX(-50%) scale(0.9) rotate(-3deg); }
+      to { transform: translateX(-50%) scale(1.1) rotate(3deg); }
+    }
+
+    @keyframes confettiFall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      to { transform: translateY(112vh) rotate(720deg); opacity: 0.9; }
+    }
+
+    @keyframes balloonRise {
+      from { transform: translateY(0) translateX(0); opacity: 0; }
+      12% { opacity: 1; }
+      to { transform: translateY(-124vh) translateX(30px); opacity: 0.9; }
+    }
+
+    @keyframes fireworkPop {
+      0% { transform: scale(0.2); opacity: 0; filter: blur(2px); }
+      35% { opacity: 1; filter: blur(0); }
+      100% { transform: scale(1.7); opacity: 0; filter: blur(1px); }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 30px 14px;
+      }
+
+      .countdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .time-card {
+        min-height: 122px;
+      }
+
+      .jersey-glow {
+        top: -26px;
+        right: 2px;
+      }
+
+      .bat {
+        height: 116px;
+        opacity: 0.18;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .headline,
+      .birthday-title {
+        word-break: normal;
+      }
+
+      .countdown {
+        gap: 10px;
+      }
+
+      .time-card {
+        padding: 18px 8px;
+      }
+
+      .message-card {
+        padding: 22px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="spotlight left"></div>
+  <div class="spotlight right"></div>
+
+  <main class="page" id="countdownPage">
+    <section class="stage" aria-label="Birthday countdown for Chloo">
+      <div class="jersey-glow" aria-hidden="true">18</div>
+      <div class="bat" aria-hidden="true"></div>
+      <div class="rcb-strip" aria-hidden="true"></div>
+
+      <h1 class="headline">🎂 YOUR SPECIAL DAY BEGINS IN ❤️⏳</h1>
+
+      <p class="intro">
+        Every second that passes brings me one step closer to celebrating the most special person in my life.
+        Until July 14 arrives, I'll be counting every smile, every memory, and every reason I'm grateful for you, Chloo ❤️
+      </p>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <article class="time-card">
+          <span class="number" id="days">00</span>
+          <span class="label">Days</span>
+        </article>
+        <article class="time-card">
+          <span class="number" id="hours">00</span>
+          <span class="label">Hours</span>
+        </article>
+        <article class="time-card">
+          <span class="number" id="minutes">00</span>
+          <span class="label">Minutes</span>
+        </article>
+        <article class="time-card">
+          <span class="number" id="seconds">00</span>
+          <span class="label">Seconds</span>
+        </article>
+      </div>
+
+      <section class="message-card" id="dailyMessageCard">
+        <h2>❤️ Today's Message ❤️</h2>
+        <p id="dailyMessage">Every day brings us one step closer.</p>
+      </section>
+    </section>
+  </main>
+
+  <section class="celebration" id="celebration" aria-label="Birthday celebration for Chloo">
+    <div class="celebration-content">
+      <h1 class="birthday-title">🎂 HAPPIEST BDAY DA CHLOO ❤️💋🫂</h1>
+      <p class="birthday-note">
+        Today the countdown ends, but my reasons to celebrate you never will. Thank you for being my favorite person,
+        my safe place, and one of the happiest parts of my life. Happy Birthday Chloo ❤️
+      </p>
+      <div class="cake" aria-hidden="true">
+        <div class="cake-base"></div>
+        <div class="cake-top"></div>
+        <div class="candle"></div>
+        <div class="candle"></div>
+        <div class="candle"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const targetDate = new Date(new Date().getFullYear(), 6, 14, 0, 0, 0);
+    const nowAtLoad = new Date();
+    if (nowAtLoad > targetDate && nowAtLoad.getMonth() > 6) {
+      targetDate.setFullYear(nowAtLoad.getFullYear() + 1);
+    }
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const dailyMessageEl = document.getElementById("dailyMessage");
+    const countdownPage = document.getElementById("countdownPage");
+    const celebration = document.getElementById("celebration");
+
+    const messages = [
+      "Every day brings us one step closer to the moment I get to celebrate you with my whole heart.",
+      "The wait feels long, but loving you makes every second feel special.",
+      "I am counting memories, smiles, and all the tiny reasons you mean so much to me.",
+      "You are worth every second of this countdown, Chloo ❤️",
+      "The closer July 14 gets, the more my heart feels ready to celebrate my favorite person.",
+      "Some people make days brighter just by existing. You do that for me.",
+      "This countdown is not just time passing. It is my heart getting more excited for you.",
+      "I hope every number on this timer reminds you that someone is waiting to love you louder.",
+      "Almost time to celebrate the person who feels like comfort, happiness, and home.",
+      "Every second is carrying a little more love toward your birthday, Chloo ❤️",
+      "The day is getting closer, and so is my favorite reason to smile.",
+      "You make ordinary days feel golden. Your birthday deserves nothing less.",
+      "I cannot wait for July 14, because the world got better on that day.",
+      "Until your day arrives, I am saving all my love, wishes, and happiest thoughts for you.",
+      "The wait is sweet because it ends with celebrating you."
+    ];
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function updateDailyMessage(daysLeft) {
+      if (daysLeft <= 0) return;
+
+      let message;
+      if (daysLeft === 30) {
+        message = "30 days to go ❤️ Every day brings us one step closer.";
+      } else if (daysLeft === 15) {
+        message = "15 days to go ❤️ The wait is long, but you're worth every second.";
+      } else if (daysLeft === 5) {
+        message = "5 days to go ❤️ Almost time to celebrate my favorite person.";
+      } else if (daysLeft === 1) {
+        message = "1 day to go ❤️ Tomorrow is yours, and my heart is already celebrating.";
+      } else {
+        message = `${daysLeft} days to go ❤️ ${messages[daysLeft % messages.length]}`;
+      }
+
+      dailyMessageEl.textContent = message;
+    }
+
+    function startBirthdayMode() {
+      countdownPage.classList.add("hidden");
+      setTimeout(() => {
+        countdownPage.style.display = "none";
+        celebration.classList.add("active");
+        launchCelebration();
+      }, 850);
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        clearInterval(timer);
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        startBirthdayMode();
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((distance / (1000 * 60)) % 60);
+      const seconds = Math.floor((distance / 1000) % 60);
+
+      daysEl.textContent = pad(days);
+      hoursEl.textContent = pad(hours);
+      minutesEl.textContent = pad(minutes);
+      secondsEl.textContent = pad(seconds);
+      updateDailyMessage(days);
+    }
+
+    function createAmbientDecor() {
+      for (let i = 0; i < 28; i++) {
+        const particle = document.createElement("span");
+        particle.className = "particle";
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.animationDuration = `${9 + Math.random() * 13}s`;
+        particle.style.animationDelay = `${Math.random() * -16}s`;
+        document.body.appendChild(particle);
+      }
+
+      for (let i = 0; i < 16; i++) {
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.textContent = "❤️";
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.fontSize = `${12 + Math.random() * 16}px`;
+        heart.style.animationDuration = `${12 + Math.random() * 12}s`;
+        heart.style.animationDelay = `${Math.random() * -18}s`;
+        document.body.appendChild(heart);
+      }
+
+      for (let i = 0; i < 22; i++) {
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.style.left = `${Math.random() * 100}%`;
+        sparkle.style.animationDuration = `${7 + Math.random() * 9}s`;
+        sparkle.style.animationDelay = `${Math.random() * -10}s`;
+        document.body.appendChild(sparkle);
+      }
+    }
+
+    function launchCelebration() {
+      const colors = ["#D4AF37", "#EC1C24", "#fff1b8", "#ffffff"];
+
+      for (let i = 0; i < 90; i++) {
+        const confetti = document.createElement("span");
+        confetti.className = "confetti";
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.background = colors[i % colors.length];
+        confetti.style.animationDuration = `${3 + Math.random() * 4}s`;
+        confetti.style.animationDelay = `${Math.random() * 2.6}s`;
+        document.body.appendChild(confetti);
+      }
+
+      for (let i = 0; i < 18; i++) {
+        const balloon = document.createElement("span");
+        balloon.className = "balloon";
+        balloon.style.left = `${5 + Math.random() * 90}%`;
+        balloon.style.background = i % 3 === 0 ? "#D4AF37" : i % 3 === 1 ? "#EC1C24" : "#fff1b8";
+        balloon.style.animationDuration = `${7 + Math.random() * 6}s`;
+        balloon.style.animationDelay = `${Math.random() * 5}s`;
+        document.body.appendChild(balloon);
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const firework = document.createElement("span");
+        firework.className = "firework";
+        firework.style.left = `${12 + Math.random() * 76}%`;
+        firework.style.top = `${12 + Math.random() * 42}%`;
+        firework.style.animationDelay = `${Math.random() * 3}s`;
+        document.body.appendChild(firework);
+      }
+
+      for (let i = 0; i < 30; i++) {
+        const burst = document.createElement("span");
+        burst.className = "heart";
+        burst.textContent = "❤️";
+        burst.style.left = `${Math.random() * 100}%`;
+        burst.style.fontSize = `${18 + Math.random() * 22}px`;
+        burst.style.animationDuration = `${5 + Math.random() * 5}s`;
+        burst.style.animationDelay = `${Math.random() * 2}s`;
+        burst.style.zIndex = "13";
+        document.body.appendChild(burst);
+      }
+    }
+
+    createAmbientDecor();
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
